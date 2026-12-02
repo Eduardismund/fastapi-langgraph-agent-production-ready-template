@@ -48,7 +48,7 @@ async def send_money(to_customer_id: int, amount: float, memo: str, config: Runn
 
     Args:
         to_customer_id: The customer_id of the recipient.
-        amount: Amount to send, in RON.
+        amount: Amount to send, in US dollars.
         memo: Short note shown to both customers on the transaction.
         config: Run config injected by the graph, used to find the sender.
     """
@@ -56,7 +56,7 @@ async def send_money(to_customer_id: int, amount: float, memo: str, config: Runn
     recipient = await asyncio.to_thread(bank_service.find_customer, to_customer_id)
     if recipient is None:
         return f"Error: no customer with id {to_customer_id}."
-    answer = interrupt(f"Confirm payment of {amount:.2f} RON to {recipient['full_name']}? Reply yes or no.")
+    answer = interrupt(f"Confirm payment of ${amount:.2f} to {recipient['full_name']}? Reply yes or no.")
     if str(answer).strip().lower() not in {"yes", "y"}:
         logger.info("bank_transfer_rejected_by_user", sender_id=sender["customer_id"], recipient_id=to_customer_id)
         return "The customer declined this payment. It was not sent."
